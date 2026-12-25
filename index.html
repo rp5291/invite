@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will you go out with me</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{
+  --night:#0b0708; --card:#181011; --line:#3b2325; --blood:#c1121f; --blood-deep:#7a0a12; --bone:#f3e8da; --fog:#ab9a94;
+  --display:"Creepster","Impact","Arial Black",sans-serif; --body:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{min-height:100%;margin:0}
+body{background:var(--night) radial-gradient(circle at 50% 0,#2a0b0e 0,var(--night) 60%) no-repeat;color:var(--bone);font-family:var(--body);font-size:17px;line-height:1.5;
+  display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.card{position:relative;width:100%;margin:auto;max-width:520px;background:var(--card);border:1px solid var(--line);border-top:10px solid var(--blood);
+  border-radius:22px;padding:44px 32px 28px;box-shadow:0 18px 0 #000,0 0 80px rgba(193,18,31,.18)}
+.card::before,.card::after{content:"";position:absolute;top:100px;width:28px;height:28px;border-radius:50%;background:var(--night)}
+.card::before{left:-15px}.card::after{right:-15px}
+.drips{position:absolute;top:-1px;left:26px;right:26px;height:0}
+.drips i{position:absolute;top:0;width:10px;background:var(--blood);border-radius:0 0 8px 8px}
+.stub{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);
+  padding-bottom:22px;margin-bottom:28px;border-bottom:2px dashed var(--line)}
+.rec::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--blood);margin-right:8px;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,11vw,64px);line-height:1;letter-spacing:.02em;margin:0 0 16px;color:var(--blood);
+  text-shadow:0 3px 0 #000;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,8vw,42px);line-height:1.05;letter-spacing:.02em;margin:0 0 10px;color:var(--blood);text-shadow:0 2px 0 #000;text-wrap:balance}
+p{margin:0 0 22px;color:var(--fog);max-width:38ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{border:2px solid var(--bone);background:transparent;border-radius:999px;padding:12px 26px;font-weight:600;transition:transform .18s ease,background .15s}
+.btn.primary{background:var(--blood);border-color:var(--blood);color:var(--bone)}
+.btn.primary:hover{background:var(--blood-deep);border-color:var(--blood-deep)}
+.btn.quiet{border-color:transparent;padding-left:6px;padding-right:6px;text-decoration:underline;text-underline-offset:4px;color:var(--fog)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.rating{margin:26px 0 0;padding-top:16px;border-top:2px dashed var(--line);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--fog);max-width:none}
+
+#s-ask .row{min-height:120px;align-items:flex-start;padding-top:6px}
+#yes{transform-origin:left center}
+#no{position:relative}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.chip{border:2px solid var(--line);background:#0f0a0a;border-radius:14px;padding:10px 16px;font-weight:500;transition:background .15s,border-color .15s}
+.chip:hover{border-color:var(--bone)}
+.chip[aria-pressed="true"]{background:var(--blood);border-color:var(--blood);color:var(--bone)}
+.label{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin:0 0 10px}
+
+.answer{background:#0f0a0a;border:2px dashed var(--blood-deep);border-radius:14px;padding:16px 18px;margin-bottom:20px;font-weight:500;color:var(--bone);user-select:all}
+.status{font-size:14px;color:var(--fog);min-height:1.5em;margin:12px 0 0}
+
+.heart{position:fixed;bottom:-40px;width:26px;height:26px;pointer-events:none;animation:rise 2.6s ease-in forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<main class="card">
+  <div class="drips" aria-hidden="true">
+    <i style="left:6%;height:26px"></i><i style="left:19%;height:12px;width:7px"></i><i style="left:38%;height:40px"></i>
+    <i style="left:57%;height:16px;width:8px"></i><i style="left:74%;height:30px"></i><i style="left:90%;height:10px;width:7px"></i>
+  </div>
+  <div class="stub"><span class="rec">Admit two</span><span id="stubState">Awaiting answer</span></div>
+
+  <section id="s-ask">
+    <h1>Will you go out with me?</h1>
+    <p>I think we'd have a killer time. I'm in India from Dec 26 to Jan 14, so say yes now and we'll make it the first thing I do when I'm back.</p>
+    <div class="row">
+      <button class="btn primary" id="yes" type="button">Yes</button>
+      <button class="btn" id="no" type="button">No</button>
+    </div>
+  </section>
+
+  <section id="s-plan" hidden>
+    <h2>Smart. You survive this one.</h2>
+    <p>Pick whatever you're in the mood for.</p>
+    <div class="chips" data-key="plan">
+      <button class="chip" type="button">A slasher movie (you pick)</button>
+      <button class="chip" type="button">Dinner</button>
+      <button class="chip" type="button">Coffee</button>
+      <button class="chip" type="button">Surprise me</button>
+    </div>
+    <div class="label">Which day (I land back on Jan 14)</div>
+    <div class="chips" data-key="day">
+      <button class="chip" type="button">Saturday Jan 16</button>
+      <button class="chip" type="button">Sunday Jan 17</button>
+      <button class="chip" type="button">Another day</button>
+    </div>
+    <div class="label">What time</div>
+    <div class="chips" data-key="time">
+      <button class="chip" type="button">Afternoon</button>
+      <button class="chip" type="button">Evening</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="confirm" type="button" disabled>Send my answer</button>
+      <button class="btn quiet" data-go="ask" type="button">Back</button>
+    </div>
+    <div class="status" id="planStatus" role="status"></div>
+  </section>
+
+  <section id="s-done" hidden>
+    <h1>It's a date.</h1>
+    <p id="doneMsg"></p>
+    <div class="answer" id="answer"></div>
+    <div class="row">
+      <button class="btn" id="copy" type="button">Copy my answer</button>
+      <button class="btn quiet" data-go="plan" type="button">Change the plan</button>
+    </div>
+    <div class="status" id="copied" role="status"></div>
+  </section>
+
+  <section id="s-no" hidden>
+    <h2>No worries at all.</h2>
+    <p>Thank you for being honest with me. Nothing changes, and I'm glad I asked.</p>
+    <div class="row">
+      <button class="btn" id="tellNo" type="button">Send my answer</button>
+      <button class="btn quiet" data-go="ask" type="button">Actually, ask me again</button>
+    </div>
+    <div class="status" id="noStatus" role="status"></div>
+  </section>
+
+  <p class="rating">Rated R for romance · No one gets hurt</p>
+</main>
+
+<script>
+// 1) Paste your Formspree form URL between the quotes. It looks like https://formspree.io/f/abcdwxyz
+const FORM_ENDPOINT = "PASTE_YOUR_FORMSPREE_URL_HERE";
+
+// 2) Optional: sign the invitation, e.g. "Raj". Leave empty for no signature.
+const FROM = "";
+
+const NO_LABELS = ["No", "Wrong answer", "Don't go in there", "Last chance", "Okay, no"];
+const MAX_DODGES = 4;
+const $ = id => document.getElementById(id);
+let state = { step: "ask", plan: "", day: "", time: "", dodges: 0, sent: false };
+
+function answerText() {
+  const what = state.plan === "Surprise me" ? "Surprise me with the plan" : state.plan;
+  const when = state.day === "Another day" ? "let's pick a day together" : "on " + state.day + ", " + state.time.toLowerCase();
+  return "Yes! " + what + (state.day === "Another day" ? ", " : " ") + when + ".";
+}
+
+// Sends the answer to the form service. Resolves true only when the service confirms it.
+async function send(fields) {
+  if (!/^https:\/\/formspree\.io\/f\//.test(FORM_ENDPOINT)) return false;
+  try {
+    const res = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(fields)
+    });
+    return res.ok;
+  } catch { return false; }
+}
+
+function render() {
+  for (const s of ["ask", "plan", "done", "no"]) $("s-" + s).hidden = s !== state.step;
+  $("stubState").textContent = { ask: "Awaiting answer", plan: "Yes received", done: "Confirmed", no: "Maybe another time" }[state.step];
+  document.querySelectorAll(".chips").forEach(g => g.querySelectorAll(".chip").forEach(c =>
+    c.setAttribute("aria-pressed", String(c.textContent === state[g.dataset.key]))));
+  $("confirm").disabled = !(state.plan && state.day && state.time);
+  $("confirm").textContent = "Send my answer";
+  $("planStatus").textContent = "";
+  $("no").textContent = NO_LABELS[Math.min(state.dodges, MAX_DODGES)];
+  $("yes").style.transform = "scale(" + (1 + state.dodges * 0.1) + ")";
+  if (state.dodges === 0 || state.dodges >= MAX_DODGES) $("no").style.transform = "";
+  if (state.step === "done") {
+    $("answer").textContent = answerText();
+    $("doneMsg").textContent = state.sent
+      ? "Your answer is on its way to me. I'll be counting down the days in India."
+      : "It didn't send on its own. Copy your answer and message it to me so I know.";
+  }
+  $("copied").textContent = "";
+}
+
+function go(step) { state.step = step; if (step === "ask") state.dodges = 0; render(); }
+
+function dodge() {
+  if (state.dodges >= MAX_DODGES) return false;
+  state.dodges++;
+  const x = (Math.random() * 160 - 20) * (state.dodges % 2 ? 1 : -0.3);
+  const y = 30 + Math.random() * 50;
+  render();
+  if (state.dodges < MAX_DODGES) $("no").style.transform = "translate(" + Math.max(-40, Math.min(x, 150)) + "px," + y + "px)";
+  return true;
+}
+
+function hearts() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    h.setAttribute("viewBox", "0 0 24 24"); h.setAttribute("class", "heart"); h.setAttribute("aria-hidden", "true");
+    h.innerHTML = '<path fill="' + (i % 3 ? "#c1121f" : "#f3e8da") + '" d="M12 21C5 15.5 2 12 2 8.5 2 5.5 4.2 3.5 7 3.5c2 0 3.8 1 5 2.8 1.2-1.8 3-2.8 5-2.8 2.8 0 5 2 5 5 0 3.5-3 7-10 12.5z"/>';
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDelay = Math.random() * 0.8 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 3600);
+  }
+}
+
+$("yes").addEventListener("click", () => { go("plan"); hearts(); });
+$("no").addEventListener("pointerenter", e => { if (e.pointerType === "mouse") dodge(); });
+$("no").addEventListener("click", e => { if (e.detail > 0 && dodge()) return; go("no"); });
+document.querySelectorAll(".chips").forEach(g => g.addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  state[g.dataset.key] = c.textContent; render();
+}));
+
+$("confirm").addEventListener("click", async () => {
+  $("confirm").disabled = true;
+  $("confirm").textContent = "Sending…";
+  state.sent = await send({ answer: answerText(), plan: state.plan, day: state.day, time: state.time });
+  go("done"); hearts();
+});
+
+$("tellNo").addEventListener("click", async () => {
+  $("tellNo").disabled = true;
+  $("noStatus").textContent = "Sending…";
+  const ok = await send({ answer: "No" });
+  $("noStatus").textContent = ok ? "Sent. Thank you for telling me." : "It didn't send. A quick message works too.";
+  if (!ok) $("tellNo").disabled = false;
+});
+
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+  $("tellNo").disabled = false; $("noStatus").textContent = "";
+  go(b.dataset.go);
+}));
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(answerText()); $("copied").textContent = "Copied. Now send it over."; }
+  catch { $("copied").textContent = "Couldn't copy automatically. Select the text above and copy it."; }
+});
+
+if (FROM) {
+  const sig = document.createElement("p");
+  sig.textContent = "From " + FROM; sig.style.cssText = "margin:22px 0 0;font-family:var(--display);font-size:26px;letter-spacing:.03em;color:var(--bone)";
+  document.querySelector(".card").insertBefore(sig, document.querySelector(".rating"));
+}
+
+render();
+</script>
+</body>
+</html>
