@@ -53,6 +53,10 @@ p{margin:0 0 22px;color:var(--fog);max-width:38ch}
 .chip[aria-pressed="true"]{background:var(--blood);border-color:var(--blood);color:var(--bone)}
 .label{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin:0 0 10px}
 
+.datepick{margin-bottom:24px}
+.datepick input{font:inherit;color:var(--bone);background:#0f0a0a;border:2px solid var(--line);border-radius:14px;padding:10px 16px;min-height:48px;width:100%;max-width:260px}
+.datepick input:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
+
 .answer{background:#0f0a0a;border:2px dashed var(--blood-deep);border-radius:14px;padding:16px 18px;margin-bottom:20px;font-weight:500;color:var(--bone);user-select:all}
 .status{font-size:14px;color:var(--fog);min-height:1.5em;margin:12px 0 0}
 
@@ -92,6 +96,10 @@ p{margin:0 0 22px;color:var(--fog);max-width:38ch}
       <button class="chip" type="button">Saturday Jan 16</button>
       <button class="chip" type="button">Sunday Jan 17</button>
       <button class="chip" type="button">Another day</button>
+    </div>
+    <div class="datepick" id="dateWrap" hidden>
+      <label class="label" for="date" style="display:block">Pick your date (Jan 14 or later)</label>
+      <input type="date" id="date" min="2027-01-14" max="2027-12-31">
     </div>
     <div class="label">What time</div>
     <div class="chips" data-key="time">
@@ -139,12 +147,22 @@ const FROM = "";
 const NO_LABELS = ["No", "Wrong answer", "Don't go in there", "Last chance", "Okay, no"];
 const MAX_DODGES = 4;
 const $ = id => document.getElementById(id);
-let state = { step: "ask", plan: "", day: "", time: "", dodges: 0, sent: false };
+const MIN_DATE = "2027-01-14";
+let state = { step: "ask", plan: "", day: "", date: "", time: "", dodges: 0, sent: false };
+
+// The day as she'll read it: a chip's own text, or the calendar date written out.
+function dayText() {
+  if (state.day !== "Another day") return state.day;
+  const [y, m, d] = state.date.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+}
+function dayChosen() {
+  return state.day === "Another day" ? /^\d{4}-\d{2}-\d{2}$/.test(state.date) && state.date >= MIN_DATE : !!state.day;
+}
 
 function answerText() {
   const what = state.plan === "Surprise me" ? "Surprise me with the plan" : state.plan;
-  const when = state.day === "Another day" ? "let's pick a day together" : "on " + state.day + ", " + state.time.toLowerCase();
-  return "Yes! " + what + (state.day === "Another day" ? ", " : " ") + when + ".";
+  return "Yes! " + what + " on " + dayText() + ", " + state.time.toLowerCase() + ".";
 }
 
 // Sends the answer to the form service. Resolves true only when the service confirms it.
@@ -165,7 +183,9 @@ function render() {
   $("stubState").textContent = { ask: "Awaiting answer", plan: "Yes received", done: "Confirmed", no: "Maybe another time" }[state.step];
   document.querySelectorAll(".chips").forEach(g => g.querySelectorAll(".chip").forEach(c =>
     c.setAttribute("aria-pressed", String(c.textContent === state[g.dataset.key]))));
-  $("confirm").disabled = !(state.plan && state.day && state.time);
+  $("dateWrap").hidden = state.day !== "Another day";
+  if ($("date").value !== state.date) $("date").value = state.date;
+  $("confirm").disabled = !(state.plan && dayChosen() && state.time);
   $("confirm").textContent = "Send my answer";
   $("planStatus").textContent = "";
   $("no").textContent = NO_LABELS[Math.min(state.dodges, MAX_DODGES)];
@@ -213,10 +233,12 @@ document.querySelectorAll(".chips").forEach(g => g.addEventListener("click", e =
   state[g.dataset.key] = c.textContent; render();
 }));
 
+$("date").addEventListener("input", e => { state.date = e.target.value; render(); });
+
 $("confirm").addEventListener("click", async () => {
   $("confirm").disabled = true;
   $("confirm").textContent = "Sending…";
-  state.sent = await send({ answer: answerText(), plan: state.plan, day: state.day, time: state.time });
+  state.sent = await send({ answer: answerText(), plan: state.plan, day: dayText(), time: state.time });
   go("done"); hearts();
 });
 
